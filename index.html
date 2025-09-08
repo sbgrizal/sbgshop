@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Salveo Barley Grass Store - E-Commerce</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"
+  />
+  <style>
+    body {
+      font-family: 'Arial', sans-serif;
+      background-color: #f8f9fa;
+    }
+    .product-card:hover {
+      transform: scale(1.05);
+      transition: transform 0.3s ease;
+    }
+    .cart-icon {
+      position: relative;
+    }
+    .cart-count {
+      position: absolute;
+      top: -10px;
+      right: -10px;
+      background: red;
+      color: white;
+      border-radius: 50%;
+      padding: 2px 6px;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header
+    class="bg-green-600 text-white py-4 px-6 flex justify-between items-center"
+  >
+    <div class="flex items-center space-x-4">
+      <i class="fas fa-leaf text-2xl"></i>
+      <h1 id="store-title" class="text-2xl font-bold">Salveo Barley Grass Store</h1>
+    </div>
+    <nav class="flex space-x-6">
+      <a href="#home" class="hover:text-green-200">Home</a>
+      <a href="#products" class="hover:text-green-200">Products</a>
+      <a href="#contact" class="hover:text-green-200">Contact</a>
+      <div class="cart-icon">
+        <i
+          class="fas fa-shopping-cart text-2xl cursor-pointer"
+          onclick="showCart()"
+        ></i>
+        <span id="cart-count" class="cart-count">0</span>
+      </div>
+    </nav>
+  </header>
+
+  <section
+    id="home"
+    class="hero bg-cover bg-center py-20 px-6 text-white"
+    style="background-image: url('https://placehold.co/1920x1080/green/white?text=Green+Nature+Background');"
+  >
+    <div class="container mx-auto">
+      <h2 class="text-4xl font-bold mb-4">Welcome to Salveo Barley Grass Store</h2>
+      <p class="text-lg">
+        Discover the best barley grass supplements for a healthier life.
+      </p>
+    </div>
+  </section>
+
+  <section id="products" class="py-20 px-6">
+    <div class="container mx-auto">
+      <h2 class="text-3xl font-bold mb-8 text-center">Our Products</h2>
+      <div
+        id="products-grid"
+        class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
+      >
+        <!-- Products will be rendered here dynamically -->
+      </div>
+    </div>
+  </section>
+
+  <div
+    id="cart-modal"
+    class="hidden fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-1000"
+  >
+    <div class="bg-white p-6 rounded-lg max-w-md w-full mx-4">
+      <h3 class="text-2xl font-bold mb-4">Your Cart</h3>
+      <div id="cart-items" class="mb-4"></div>
+      <button
+        onclick="closeCart()"
+        class="bg-gray-500 text-white py-2 px-4 rounded mr-2"
+      >
+        Close
+      </button>
+      <button
+        onclick="proceedToCheckout()"
+        class="bg-green-600 text-white py-2 px-4 rounded"
+      >
+        Checkout
+      </button>
+    </div>
+  </div>
+
+  <div
+    id="checkout-modal"
+    class="hidden fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-1000"
+  >
+    <div class="bg-white p-6 rounded-lg max-w-md w-full mx-4">
+      <h3 class="text-2xl font-bold mb-4">Checkout</h3>
+      <div>
+        <label class="block mb-2">Payment Mode:</label>
+        <select id="payment-mode" class="block w-full border p-2 mb-4">
+          <option>Cash on Delivery</option>
+          <option>Online Payment</option>
+        </select>
+      </div>
+      <div>
+        <label class="block mb-2">Delivery Mode:</label>
+        <select id="delivery-mode" class="block w-full border p-2 mb-4">
+          <option>Express Delivery</option>
+          <option>Standard Shipping</option>
+        </select>
+      </div>
+      <form id="order-form">
+        <label class="block mb-2">Name:</label>
+        <input
+          type="text"
+          id="order-name"
+          class="block w-full border p-2 mb-4"
+          required
+        />
+        <label class="block mb-2">Email:</label>
+        <input
+          type="email"
+          id="order-email"
+          class="block w-full border p-2 mb-4"
+          required
+        />
+        <label class="block mb-2">Address:</label>
+        <textarea
+          id="order-address"
+          class="block w-full border p-2 mb-4"
+          rows="3"
+          required
+        ></textarea>
+        <button
+          type="button"
+          onclick="submitOrder()"
+          class="bg-green-600 text-white py-2 px-4 rounded w-full"
+        >
+          Place Order
+        </button>
+      </form>
+      <button
+        onclick="closeCheckout()"
+        class="bg-gray-500 text-white py-2 px-4 rounded w-full mt-4"
+      >
+        Cancel
+      </button>
+    </div>
+  </div>
+
+  <footer
+    id="contact"
+    class="bg-gray-800 text-white py-10 px-6 text-center"
+  >
+    <p>© 2023 Salveo Barley Grass Store. All rights reserved.</p>
+    <p>Contact us: info@salveobarleygrass.com</p>
+  </footer>
+
+  <script>
+    let cart = [];
+    let cartCount = 0;
+    let products = [];
+
+    function renderProducts() {
+      const grid = document.getElementById('products-grid');
+      grid.innerHTML = products
+        .map(
+          (p) => `
+        <div class="product-card bg-white shadow-lg rounded-lg p-6">
+          <img
+            id="${p.id}-img"
+            src="${p.img}"
+            alt="Product image for ${p.name}"
+            class="w-full h-48 object-cover mb-4 rounded"
+          />
+          <h3 class="text-xl font-bold mb-2">${p.name}</h3>
+          <p class="text-gray-600 mb-4">${p.desc}</p>
+          <p class="text-green-600 font-bold">$${p.price.toFixed(2)}</p>
+          <button
+            onclick="addToCart('${p.name}', ${p.price})"
+            class="bg-green-600 text-white py-2 px-4 rounded w-full mt-4"
+          >
+            Add to Cart
+          </button>
+        </div>`
+        )
+        .join('');
+    }
+
+    function addToCart(product, price) {
+      cart.push({ product, price });
+      cartCount++;
+      document.getElementById('cart-count').textContent = cartCount;
+      alert(`${product} added to cart!`);
+    }
+
+    function showCart() {
+      const cartItems = cart
+        .map((item) => `<p>${item.product} - $${item.price.toFixed(2)}</p>`)
+        .join('');
+      document.getElementById('cart-items').innerHTML = cartItems;
+      document.getElementById('cart-modal').classList.remove('hidden');
+    }
+
+    function closeCart() {
+      document.getElementById('cart-modal').classList.add('hidden');
+    }
+
+    function proceedToCheckout() {
+      closeCart();
+      document.getElementById('checkout-modal').classList.remove('hidden');
+    }
+
+    function closeCheckout() {
+      document.getElementById('checkout-modal').classList.add('hidden');
+    }
+
+    function submitOrder() {
+      const name = document.getElementById('order-name').value;
+      const email = document.getElementById('order-email').value;
+      const address = document.getElementById('order-address').value;
+      const payment = document.getElementById('payment-mode').value;
+      const delivery = document.getElementById('delivery-mode').value;
+
+      if (name && email && address) {
+        alert('Order placed successfully!');
+        const message = `New Order: ${name}, ${email}, ${address}, Payment: ${payment}, Delivery: ${delivery}, Items: ${cart
+          .map((item) => item.product)
+          .join(', ')}`;
+        const facebookPage = 'Salveo'; // Replace with your actual Facebook page username
+        window.open(
+          `https://m.me/${facebookPage}?ref=${encodeURIComponent(message)}`,
+          '_blank'
+        );
+        cart = [];
+        cartCount = 0;
+        document.getElementById('cart-count').textContent = '0';
+        closeCheckout();
+      } else {
+        alert('Please fill all fields.');
+      }
+    }
+
+    // Load products and settings from localStorage
+    window.onload = () => {
+      const storedProducts = localStorage.getItem('products');
+      if (storedProducts) {
+        products = JSON.parse(storedProducts);
+      } else {
+        // Default products if none in localStorage
+        products = [
+          {
+            id: 'product1',
+            name: 'Salveo Barley Grass Powder',
+            desc: 'Organic barley grass powder rich in nutrients.',
+            price: 25,
+            img:
+              'https://placehold.co/300x300/green/white?text=Salveo+Barley+Grass+Powder',
+          },
+          {
+            id: 'product2',
+            name: 'Salveo Barley Grass Capsules',
+            desc: 'Convenient capsules for daily intake.',
+            price: 30,
+            img:
+              'https://placehold.co/300x300/green/white?text=Salveo+Barley+Grass+Capsules',
+          },
+          {
+            id: 'product3',
+            name: 'Salveo Barley Grass Juice',
+            desc: 'Refreshing juice blend for vitality.',
+            price: 35,
+            img:
+              'https://placehold.co/300x300/green/white?text=Salveo+Barley+Grass+Juice',
+          },
+        ];
+      }
+
+      const title = localStorage.getItem('storeTitle');
+      if (title) document.getElementById('store-title').textContent = title;
+
+      const bg = localStorage.getItem('heroBg');
+      if (bg)
+        document.querySelector(
+          '.hero'
+        ).style.backgroundImage = `url('${bg}')`;
+
+      renderProducts();
+
+      const payment = localStorage.getItem('paymentModes');
+      if (payment) {
+        const options = payment.split(',');
+        const select = document.getElementById('payment-mode');
+        select.innerHTML = options
+          .map((opt) => `<option>${opt.trim()}</option>`)
+          .join('');
+      }
+
+      const delivery = localStorage.getItem('deliveryModes');
+      if (delivery) {
+        const options = delivery.split(',');
+        const select = document.getElementById('delivery-mode');
+        select.innerHTML = options
+          .map((opt) => `<option>${opt.trim()}</option>`)
+          .join('');
+      }
+    };
+  </script>
+</body>
+</html>

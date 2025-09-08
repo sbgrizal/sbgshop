@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Salveo Barley Grass Store - Admin Panel</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"
+  />
+  <style>
+    body {
+      font-family: 'Arial', sans-serif;
+      background-color: #f8f9fa;
+    }
+    .admin-panel {
+      max-width: 900px;
+      margin: 2rem auto;
+      background: white;
+      padding: 2rem;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    }
+    label {
+      font-weight: bold;
+    }
+    input,
+    textarea,
+    select {
+      width: 100%;
+      padding: 0.5rem;
+      margin-top: 0.25rem;
+      margin-bottom: 1rem;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+    button {
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="admin-panel" id="admin-panel" style="display:none;">
+    <h1 class="text-3xl font-bold mb-6">Admin Panel</h1>
+
+    <div>
+      <label for="admin-title">Store Title:</label>
+      <input type="text" id="admin-title" />
+      <button onclick="updateTitle()" class="bg-blue-600 text-white px-4 py-2 rounded mb-4">
+        Update Title
+      </button>
+    </div>
+
+    <div>
+      <label for="admin-background">Background Image URL:</label>
+      <input type="text" id="admin-background" placeholder="https://example.com/bg.jpg" />
+      <button onclick="updateBackground()" class="bg-blue-600 text-white px-4 py-2 rounded mb-4">
+        Update Background
+      </button>
+    </div>
+
+    <hr class="my-6" />
+
+    <h2 class="text-2xl font-bold mb-4">Add New Product</h2>
+    <div>
+      <label for="admin-prod-name">Product Name:</label>
+      <input type="text" id="admin-prod-name" placeholder="Product Name" />
+      <label for="admin-prod-desc">Product Description:</label>
+      <textarea id="admin-prod-desc" rows="3" placeholder="Product Description"></textarea>
+      <label for="admin-prod-price">Price:</label>
+      <input type="number" id="admin-prod-price" step="0.01" placeholder="Price" />
+      <label for="admin-prod-img">Image URL:</label>
+      <input
+        type="text"
+        id="admin-prod-img"
+        placeholder="https://placehold.co/300x300/green/white?text=Salveo+Product"
+      />
+      <button onclick="addNewProduct()" class="bg-green-600 text-white px-4 py-2 rounded mb-4">
+        Add Product
+      </button>
+    </div>
+
+    <hr class="my-6" />
+
+    <h2 class="text-2xl font-bold mb-4">Edit Existing Product Image</h2>
+    <div>
+      <label for="admin-product-select">Select Product:</label>
+      <select id="admin-product-select"></select>
+      <label for="admin-product-image">New Image URL:</label>
+      <input type="text" id="admin-product-image" placeholder="https://placehold.co/..." />
+      <button onclick="updateProductImage()" class="bg-blue-600 text-white px-4 py-2 rounded mb-4">
+        Update Image
+      </button>
+    </div>
+
+    <hr class="my-6" />
+
+    <div>
+      <label for="admin-icons">Header Icon (FontAwesome classes):</label>
+      <input type="text" id="admin-icons" placeholder="fas fa-leaf" />
+      <button onclick="updateIcons()" class="bg-blue-600 text-white px-4 py-2 rounded mb-4">
+        Update Icon
+      </button>
+    </div>
+
+    <div>
+      <label for="admin-payment">Payment Modes (comma separated):</label>
+      <textarea id="admin-payment" rows="2">Cash on Delivery, Online Payment</textarea>
+      <button onclick="updatePayment()" class="bg-blue-600 text-white px-4 py-2 rounded mb-4">
+        Update Payment Modes
+      </button>
+    </div>
+
+    <div>
+      <label for="admin-delivery">Delivery Modes (comma separated):</label>
+      <textarea id="admin-delivery" rows="2">Express Delivery, Standard Shipping</textarea>
+      <button onclick="updateDelivery()" class="bg-blue-600 text-white px-4 py-2 rounded mb-4">
+        Update Delivery Modes
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // Simple password protection
+    const adminPassword = 'YourSecretPassword'; // Change this to your password
+
+    function promptPassword() {
+      const pass = prompt('Enter admin password:');
+      if (pass === adminPassword) {
+        document.getElementById('admin-panel').style.display = 'block';
+        loadSettings();
+      } else {
+        alert('Incorrect password. Access denied.');
+        // Optionally redirect away or close window
+        window.location.href = 'index.html';
+      }
+    }
+
+    promptPassword();
+
+    let products = [];
+
+    function loadSettings() {
+      const storedProducts = localStorage.getItem('products');
+      if (storedProducts) {
+        products = JSON.parse(storedProducts);
+      } else {
+        products = [];
+      }
+      updateAdminSelect();
+
+      const title = localStorage.getItem('storeTitle');
+      if (title) document.getElementById('admin-title').value = title;
+
+      const bg = localStorage.getItem('heroBg');
+      if (bg) document.getElementById('admin-background').value = bg;
+
+      const icon = localStorage.getItem('headerIcon');
+      if
